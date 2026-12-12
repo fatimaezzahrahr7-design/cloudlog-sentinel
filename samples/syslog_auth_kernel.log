@@ -1,0 +1,25 @@
+Dec 10 07:50:01 web-01 sshd[1987]: Failed password for root from 198.51.100.23 port 40122 ssh2
+Dec 10 07:50:09 web-01 sshd[1989]: Failed password for root from 198.51.100.23 port 40130 ssh2
+Dec 10 08:15:03 web-01 sshd[2050]: Accepted publickey for ops from 198.51.100.7 port 52044 ssh2: RSA SHA256:abc
+Dec 10 09:00:01 web-01 CRON[2101]: pam_unix(cron:session): session opened for user root by (uid=0)
+Dec 10 09:00:02 web-01 CRON[2101]: pam_unix(cron:session): session closed for user root
+Dec 10 10:00:05 web-01 systemd[1]: Started Daily apt download activities.
+Dec 10 10:02:00 web-01 sshd[2210]: Failed password for invalid user admin from 203.0.113.45 port 51200 ssh2
+Dec 10 10:02:07 web-01 sshd[2211]: Failed password for root from 203.0.113.45 port 51207 ssh2
+Dec 10 10:02:13 web-01 sshd[2212]: Failed password for ubuntu from 203.0.113.45 port 51214 ssh2
+Dec 10 10:02:18 web-01 sshd[2213]: Failed password for invalid user test from 203.0.113.45 port 51221 ssh2
+Dec 10 10:02:26 web-01 sshd[2214]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=203.0.113.45  user=oracle
+Dec 10 10:02:30 web-01 sshd[2215]: Failed password for deploy from 203.0.113.45 port 51235 ssh2
+Dec 10 10:02:38 web-01 sshd[2216]: Failed password for invalid user admin from 203.0.113.45 port 51242 ssh2
+Dec 10 10:02:44 web-01 sshd[2217]: Failed password for root from 203.0.113.45 port 51249 ssh2
+Dec 10 10:02:49 web-01 sshd[2218]: Failed password for invalid user admin from 203.0.113.45 port 51256 ssh2
+Dec 10 10:02:55 web-01 sshd[2219]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=203.0.113.45  user=root
+Dec 10 10:03:02 web-01 sshd[2220]: Failed password for ubuntu from 203.0.113.45 port 51270 ssh2
+Dec 10 10:03:07 web-01 sshd[2221]: Failed password for invalid user test from 203.0.113.45 port 51277 ssh2
+Dec 10 10:03:14 web-01 sshd[2222]: Failed password for invalid user oracle from 203.0.113.45 port 51284 ssh2
+Dec 10 10:03:19 web-01 sshd[2223]: Failed password for deploy from 203.0.113.45 port 51291 ssh2
+Dec 10 10:03:52 web-01 sshd[2290]: Accepted password for deploy from 203.0.113.45 port 51302 ssh2
+Dec 10 10:03:52 web-01 systemd-logind[801]: New session 412 of user deploy.
+Dec 10 12:41:19 db-01 kernel: Out of memory: Killed process 4121 (postgres) total-vm:8123456kB, anon-rss:7345612kB
+Dec 10 12:41:20 db-01 kernel: oom_reaper: reaped process 4121 (postgres), now anon-rss:0kB
+Dec 10 12:41:21 db-01 systemd[1]: postgresql@14-main.service: Failed with result 'signal'.

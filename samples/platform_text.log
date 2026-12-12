@@ -1,0 +1,22 @@
+2026-12-10 08:05:00 INFO nginx: client 10.0.4.11 GET /checkout 200 51ms upstream 10.0.2.5:8080
+2026-12-10 09:05:30 WARN node-exporter: disk usage 82% on /var/lib/docker
+2026-12-10 09:20:11 [ERROR] nginx: upstream timed out (110: Connection timed out) while reading response header from upstream, client: 10.0.4.17, upstream: "http://10.0.2.5:8080/checkout"
+2026-12-10 09:20:38 ERROR nginx: upstream timed out (110: Connection timed out) while reading response header from upstream, client: 10.0.4.21, upstream: "http://10.0.2.5:8080/checkout"
+2026-12-10 09:21:05 [ERROR] nginx: upstream timed out (110: Connection timed out) while reading response header from upstream, client: 10.0.4.17, upstream: "http://10.0.2.5:8080/checkout"
+2026-12-10 09:21:32 ERROR nginx: upstream timed out (110: Connection timed out) while reading response header from upstream, client: 10.0.4.33, upstream: "http://10.0.2.5:8080/checkout"
+2026-12-10 09:21:59 [ERROR] nginx: upstream timed out (110: Connection timed out) while reading response header from upstream, client: 10.0.4.21, upstream: "http://10.0.2.5:8080/checkout"
+2026-12-10 09:22:26 ERROR nginx: upstream timed out (110: Connection timed out) while reading response header from upstream, client: 10.0.4.17, upstream: "http://10.0.2.5:8080/checkout"
+2026-12-10 11:29:58 ERROR kubelet: Container worker OOMKilled (exit code 137) in pod billing-worker-7d9f8b6c5-x2k4p
+2026-12-10 11:30:04 WARNING kubelet: Back-off restarting failed container worker in pod billing-worker-7d9f8b6c5-x2k4p_prod
+2026-12-10 11:30:34 WARNING kubelet: Back-off restarting failed container worker in pod billing-worker-7d9f8b6c5-x2k4p_prod
+2026-12-10 11:31:16 WARNING kubelet: Back-off restarting failed container worker in pod billing-worker-7d9f8b6c5-x2k4p_prod
+2026-12-10 11:32:42 WARNING kubelet: Back-off restarting failed container worker in pod billing-worker-7d9f8b6c5-x2k4p_prod
+2026-12-10 11:34:57 WARNING kubelet: Back-off restarting failed container worker in pod billing-worker-7d9f8b6c5-x2k4p_prod
+2026-12-10 11:45:00 INFO kubelet: Container worker started in pod billing-worker-7d9f8b6c5-x2k4p_prod
+--- logrotate: rotating logs ---
+2026-13-45 25:61:00 ERROR scheduler: impossible timestamp
+2026-12-10 13:05:44 ERROR orders-worker: Unhandled exception while processing message 8812
+    Traceback (most recent call last):
+      File "/srv/app/worker.py", line 88, in handle
+    KeyError: 'customer_id'
+2026-12-10 13:10:00 INFO orders-worker: Message 8813 processed in 41ms

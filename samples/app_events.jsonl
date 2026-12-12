@@ -1,0 +1,29 @@
+{"timestamp": "2026-12-10T08:02:09Z", "level": "INFO", "service": "api-gateway", "host": "gw-01", "message": "GET /v1/health 200 24ms", "client_ip": "198.51.100.19"}
+{"timestamp": "2026-12-10T08:07:23Z", "level": "INFO", "service": "api-gateway", "host": "gw-01", "message": "GET /v1/orders 200 82ms", "client_ip": "198.51.100.37"}
+{"timestamp": "2026-12-10T08:14:05Z", "level": "INFO", "service": "api-gateway", "host": "gw-01", "message": "GET /v1/health 200 71ms", "client_ip": "198.51.100.18"}
+{"timestamp": "2026-12-10T08:22:05Z", "level": "INFO", "service": "api-gateway", "host": "gw-01", "message": "GET /v1/health 200 25ms", "client_ip": "198.51.100.82"}
+{"timestamp": "2026-12-10T08:28:14Z", "level": "INFO", "service": "api-gateway", "host": "gw-01", "message": "GET /v1/orders 200 68ms", "client_ip": "198.51.100.16"}
+{"timestamp": "2026-12-10T08:36:02Z", "level": "INFO", "service": "api-gateway", "host": "gw-01", "message": "GET /v1/cart 200 55ms", "client_ip": "198.51.100.63"}
+{"timestamp": "2026-12-10T08:43:34Z", "level": "INFO", "service": "api-gateway", "host": "gw-01", "message": "GET /v1/orders 200 57ms", "client_ip": "198.51.100.81"}
+{"timestamp": "2026-12-10T08:50:06Z", "level": "INFO", "service": "api-gateway", "host": "gw-01", "message": "GET /v1/cart 200 65ms", "client_ip": "198.51.100.22"}
+{"timestamp": "2026-12-10T08:56:36Z", "level": "INFO", "service": "api-gateway", "host": "gw-01", "message": "GET /v1/orders 200 44ms", "client_ip": "198.51.100.73"}
+{"timestamp": "2026-12-10T09:06:49Z", "level": "INFO", "service": "api-gateway", "host": "gw-01", "message": "GET /v1/products 200 77ms", "client_ip": "198.51.100.84"}
+{"timestamp": "2026-12-10T09:13:20Z", "level": "WARN", "service": "api-gateway", "host": "gw-01", "message": "p95 latency 1480ms above 1000ms threshold on /v1/orders"}
+{"timestamp": "2026-12-10T09:13:23Z", "level": "INFO", "service": "api-gateway", "host": "gw-01", "message": "GET /v1/products 200 49ms", "client_ip": "198.51.100.33"}
+{"ts": "2026-12-10T09:14:00Z", "severity": "error", "app": "payment-service", "host": "pay-02", "msg": "Connection to postgres-primary:5432 refused (attempt 1/10)"}
+{"ts": "2026-12-10T09:14:12Z", "severity": "error", "app": "payment-service", "host": "pay-02", "msg": "Connection to postgres-primary:5432 refused (attempt 2/10)"}
+{"ts": "2026-12-10T09:14:24Z", "severity": "error", "app": "payment-service", "host": "pay-02", "msg": "Connection to postgres-primary:5432 refused (attempt 3/10)"}
+{"ts": "2026-12-10T09:14:36Z", "severity": "error", "app": "payment-service", "host": "pay-02", "msg": "Connection to postgres-primary:5432 refused (attempt 4/10)"}
+{"ts": "2026-12-10T09:14:48Z", "severity": "error", "app": "payment-service", "host": "pay-02", "msg": "Connection to postgres-primary:5432 refused (attempt 5/10)"}
+{"ts": "2026-12-10T09:15:00Z", "severity": "error", "app": "payment-service", "host": "pay-02", "msg": "Connection to postgres-primary:5432 refused (attempt 6/10)"}
+{"ts": "2026-12-10T09:15:12Z", "severity": "error", "app": "payment-service", "host": "pay-02", "msg": "Connection to postgres-primary:5432 refused (attempt 7/10)"}
+{"ts": "2026-12-10T09:15:24Z", "severity": "error", "app": "payment-service", "host": "pay-02", "msg": "Connection to postgres-primary:5432 refused (attempt 8/10)"}
+{"ts": "2026-12-10T09:16:02Z", "severity": "fatal", "app": "payment-service", "host": "pay-02", "msg": "Database unavailable: circuit breaker open, rejecting all payment requests"}
+{"timestamp": "2026-12-10T09:18:05Z", "level": "INFO", "service": "api-gateway", "host": "gw-01", "message": "GET /v1/products 200 85ms", "client_ip": "198.51.100.73"}
+{"ts": "2026-12-10T09:21:40Z", "severity": "info", "app": "payment-service", "host": "pay-02", "msg": "Connection to postgres-primary:5432 restored, circuit breaker closed"}
+{"timestamp": "2026-12-10T09:26:46Z", "level": "INFO", "service": "api-gateway", "host": "gw-01", "message": "GET /v1/health 200 54ms", "client_ip": "198.51.100.87"}
+{"time": 1796895000, "level": "WARNING", "service": "auth-service", "message": "Access token expired for session, refreshing"}
+{"timestamp": "2026-12-10T09:31:07Z", "level": "INFO", "service": "api-gateway", "host": "gw-01", "message": "GET /v1/health 200 39ms", "client_ip": "198.51.100.53"}
+{"timestamp": "2026-12-10T09:40:00Z", "level": "INFO", "service": "api-gateway", "message": "trunc
+{"@timestamp": "2026-12-10T12:45:07Z", "level": "CRITICAL", "service": "postgres", "host": "db-01", "message": "PANIC: could not write to file \"pg_wal/xlogtemp.9\": No space left on device"}
+{"@timestamp": "2026-12-10T12:45:41Z", "level": "CRITICAL", "service": "postgres", "host": "db-01", "message": "PANIC: could not write to file \"pg_wal/xlogtemp.12\": No space left on device"}
