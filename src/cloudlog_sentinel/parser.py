@@ -11,7 +11,7 @@ from typing import Any, Dict, Iterable, List, Optional, Union
 
 from .errors import LogFileError
 from .models import Level, LogEvent
-from .patterns import extract_ip, infer_level
+from .patterns import IPV4_RE, extract_ip, infer_level
 
 _MONTHS = {
     m: i
@@ -141,7 +141,9 @@ class LogParser:
         level = Level.parse(_first(obj, _LEVEL_KEYS) or "")
         inferred = level is None
         known = set(_TS_KEYS + _LEVEL_KEYS + _MSG_KEYS + _SOURCE_KEYS + _HOST_KEYS + _IP_KEYS)
-        ip = _first(obj, _IP_KEYS)
+        raw_ip = _first(obj, _IP_KEYS)
+        ip_text = str(raw_ip).strip() if raw_ip is not None else ""
+        ip = ip_text if IPV4_RE.fullmatch(ip_text) else extract_ip(message)
         host = _first(obj, _HOST_KEYS)
         return LogEvent(
             timestamp=parse_timestamp(raw_ts),
@@ -151,7 +153,7 @@ class LogParser:
             line_no=line_no,
             file=file,
             host=str(host) if host is not None else None,
-            ip=str(ip) if ip is not None else extract_ip(message),
+            ip=ip,
             fmt="json",
             level_inferred=inferred,
             extra={k: v for k, v in obj.items() if k not in known},

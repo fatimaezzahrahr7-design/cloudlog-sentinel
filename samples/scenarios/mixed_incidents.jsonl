@@ -1,0 +1,14 @@
+{"timestamp":"2026-12-10T09:00:00Z","level":"ERROR","service":"orders-api","host":"app-01","message":"Connection to inventory-db refused"}
+{"timestamp":"2026-12-10T09:00:10Z","level":"ERROR","service":"orders-api","host":"app-01","message":"Connection to inventory-db refused"}
+{"timestamp":"2026-12-10T09:00:20Z","level":"ERROR","service":"orders-api","host":"app-01","message":"Connection to inventory-db refused"}
+{"timestamp":"2026-12-10T09:00:30Z","level":"ERROR","service":"orders-api","host":"app-01","message":"Connection to inventory-db refused"}
+{"timestamp":"2026-12-10T09:00:40Z","level":"ERROR","service":"orders-api","host":"app-01","message":"Connection to inventory-db refused"}
+{"timestamp":"2026-12-10T09:02:00Z","level":"ERROR","service":"sshd","host":"edge-01","message":"Failed password for root from 203.0.113.77 port 22001 ssh2"}
+{"timestamp":"2026-12-10T09:02:05Z","level":"ERROR","service":"sshd","host":"edge-01","message":"Failed password for admin from 203.0.113.77 port 22002 ssh2"}
+{"timestamp":"2026-12-10T09:02:10Z","level":"ERROR","service":"sshd","host":"edge-01","message":"Failed password for deploy from 203.0.113.77 port 22003 ssh2"}
+{"timestamp":"2026-12-10T09:02:15Z","level":"ERROR","service":"sshd","host":"edge-01","message":"Failed password for root from 203.0.113.77 port 22004 ssh2"}
+{"timestamp":"2026-12-10T09:02:20Z","level":"ERROR","service":"sshd","host":"edge-01","message":"Failed password for admin from 203.0.113.77 port 22005 ssh2"}
+{"timestamp":"2026-12-10T09:05:00Z","level":"WARNING","service":"kubelet","host":"node-02","message":"Back-off restarting failed container worker in pod invoice-worker-a"}
+{"timestamp":"2026-12-10T09:05:30Z","level":"WARNING","service":"kubelet","host":"node-02","message":"Back-off restarting failed container worker in pod invoice-worker-a"}
+{"timestamp":"2026-12-10T09:06:00Z","level":"WARNING","service":"kubelet","host":"node-02","message":"Back-off restarting failed container worker in pod invoice-worker-a"}
+{"timestamp":"2026-12-10T09:07:00Z","level":"WARNING","service":"node-exporter","host":"node-03","message":"disk utilization 90% on /var/lib"}

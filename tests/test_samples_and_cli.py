@@ -7,7 +7,11 @@ from cloudlog_sentinel.parser import LogParser
 
 
 def analyse(samples_dir):
-    files = sorted(samples_dir.iterdir())
+    files = sorted(
+        path
+        for path in samples_dir.iterdir()
+        if path.is_file() and path.suffix.lower() in {".log", ".jsonl", ".json", ".txt"}
+    )
     return Analyzer(parser=LogParser(default_year=2026)).analyze_files(files)
 
 
@@ -15,7 +19,8 @@ def test_samples_produce_expected_incidents(samples_dir):
     result = analyse(samples_dir)
     by_rule = {i.rule: i for i in result.incidents}
     assert {"critical_event", "repeated_failure", "auth_compromise", "restart_loop"} <= set(by_rule)
-    assert by_rule["auth_compromise"].severity is Severity.CRITICAL
+    assert by_rule["auth_compromise"].severity is Severity.HIGH
+    assert by_rule["resource_pressure"].severity is Severity.LOW
     assert by_rule["restart_loop"].severity is Severity.HIGH
     assert result.incidents[0].severity is Severity.CRITICAL          # sorted worst-first
     assert [i.id for i in result.incidents] == [f"INC-{n:03d}" for n in range(1, len(result.incidents) + 1)]

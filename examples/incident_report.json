@@ -1,22 +1,22 @@
 {
   "tool": {
     "name": "CloudLog Sentinel",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
-  "generated_at": "2026-12-12T19:59:17Z",
+  "generated_at": "2026-12-13T18:42:46Z",
   "inputs": [
     {
-      "file": "samples/app_events.jsonl",
+      "file": "samples\\app_events.jsonl",
       "events": 28,
       "skipped_lines": 1
     },
     {
-      "file": "samples/platform_text.log",
+      "file": "samples\\platform_text.log",
       "events": 17,
       "skipped_lines": 2
     },
     {
-      "file": "samples/syslog_auth_kernel.log",
+      "file": "samples\\syslog_auth_kernel.log",
       "events": 25,
       "skipped_lines": 0
     }
@@ -35,12 +35,12 @@
       "end": "2026-12-10T13:10:00Z"
     },
     "min_severity": "LOW",
-    "incident_count": 7,
+    "incident_count": 8,
     "incidents_by_severity": {
-      "CRITICAL": 4,
-      "HIGH": 1,
+      "CRITICAL": 3,
+      "HIGH": 2,
       "MEDIUM": 2,
-      "LOW": 0
+      "LOW": 1
     },
     "detector_errors": []
   },
@@ -48,9 +48,9 @@
     {
       "id": "INC-001",
       "rule": "critical_event",
-      "title": "Critical event on payment-service: Database unavailable: circuit breaker open, rejecting all payment r...",
+      "title": "Critical event on payment-service (pay-02): Database unavailable: circuit breaker open, rejecting all payment r...",
       "severity": "CRITICAL",
-      "description": "1 CRITICAL event(s) from 'payment-service' between 2026-12-10T09:16:02Z and 2026-12-10T09:16:02Z.",
+      "description": "The rule triggers on CRITICAL-level events. 1 event(s) with the same normalized message from 'payment-service (pay-02)' were logged between 2026-12-10T09:16:02Z and 2026-12-10T09:16:02Z.",
       "first_seen": "2026-12-10T09:16:02Z",
       "last_seen": "2026-12-10T09:16:02Z",
       "duration_seconds": 0,
@@ -60,67 +60,20 @@
       ],
       "evidence": [
         {
-          "location": "samples/app_events.jsonl:21",
+          "location": "samples\\app_events.jsonl:21",
           "timestamp": "2026-12-10T09:16:02Z",
           "level": "CRITICAL",
           "message": "Database unavailable: circuit breaker open, rejecting all payment requests"
         }
       ],
-      "recommendation": "Investigate immediately: check the affected host or service, free or add the exhausted resource, and confirm that dependent services recovered."
+      "recommendation": "Inspect the event and affected host or service, verify the underlying cause, and follow the appropriate recovery procedure."
     },
     {
       "id": "INC-002",
-      "rule": "auth_compromise",
-      "title": "Possible account compromise: successful login from 203.0.113.45 after 14 failures",
-      "severity": "CRITICAL",
-      "description": "14 failed authentication attempts from 203.0.113.45 in 79s targeting 6 account(s) (admin, deploy, oracle, root, test). A successful login from the same origin followed at 2026-12-10T10:03:52Z.",
-      "first_seen": "2026-12-10T10:02:00Z",
-      "last_seen": "2026-12-10T10:03:52Z",
-      "duration_seconds": 112,
-      "event_count": 15,
-      "sources": [
-        "sshd"
-      ],
-      "evidence": [
-        {
-          "location": "samples/syslog_auth_kernel.log:7",
-          "timestamp": "2026-12-10T10:02:00Z",
-          "level": "ERROR",
-          "message": "Failed password for invalid user admin from 203.0.113.45 port 51200 ssh2"
-        },
-        {
-          "location": "samples/syslog_auth_kernel.log:8",
-          "timestamp": "2026-12-10T10:02:07Z",
-          "level": "ERROR",
-          "message": "Failed password for root from 203.0.113.45 port 51207 ssh2"
-        },
-        {
-          "location": "samples/syslog_auth_kernel.log:9",
-          "timestamp": "2026-12-10T10:02:13Z",
-          "level": "ERROR",
-          "message": "Failed password for ubuntu from 203.0.113.45 port 51214 ssh2"
-        },
-        {
-          "location": "samples/syslog_auth_kernel.log:10",
-          "timestamp": "2026-12-10T10:02:18Z",
-          "level": "ERROR",
-          "message": "Failed password for invalid user test from 203.0.113.45 port 51221 ssh2"
-        },
-        {
-          "location": "samples/syslog_auth_kernel.log:21",
-          "timestamp": "2026-12-10T10:03:52Z",
-          "level": "INFO",
-          "message": "Accepted password for deploy from 203.0.113.45 port 51302 ssh2"
-        }
-      ],
-      "recommendation": "Treat the account as compromised: revoke sessions and credentials, isolate the host, and audit what the session did after the successful login."
-    },
-    {
-      "id": "INC-003",
       "rule": "critical_event",
-      "title": "Critical event on kernel: Out of memory: Killed process 4121 (postgres) total-vm:8123456kB, a...",
+      "title": "Critical event on kernel (db-01): Out of memory: Killed process 4121 (postgres) total-vm:8123456kB, a...",
       "severity": "CRITICAL",
-      "description": "1 CRITICAL event(s) from 'kernel' between 2026-12-10T12:41:19Z and 2026-12-10T12:41:19Z.",
+      "description": "The rule triggers on CRITICAL-level events. 1 event(s) with the same normalized message from 'kernel (db-01)' were logged between 2026-12-10T12:41:19Z and 2026-12-10T12:41:19Z.",
       "first_seen": "2026-12-10T12:41:19Z",
       "last_seen": "2026-12-10T12:41:19Z",
       "duration_seconds": 0,
@@ -130,20 +83,20 @@
       ],
       "evidence": [
         {
-          "location": "samples/syslog_auth_kernel.log:23",
+          "location": "samples\\syslog_auth_kernel.log:23",
           "timestamp": "2026-12-10T12:41:19Z",
           "level": "CRITICAL",
           "message": "Out of memory: Killed process 4121 (postgres) total-vm:8123456kB, anon-rss:7345612kB"
         }
       ],
-      "recommendation": "Investigate immediately: check the affected host or service, free or add the exhausted resource, and confirm that dependent services recovered."
+      "recommendation": "Inspect the event and affected host or service, verify the underlying cause, and follow the appropriate recovery procedure."
     },
     {
-      "id": "INC-004",
+      "id": "INC-003",
       "rule": "critical_event",
-      "title": "Critical event on postgres: PANIC: could not write to file \"pg_wal/xlogtemp.9\": No space left o...",
+      "title": "Critical event on postgres (db-01): PANIC: could not write to file \"pg_wal/xlogtemp.9\": No space left o...",
       "severity": "CRITICAL",
-      "description": "2 CRITICAL event(s) from 'postgres' between 2026-12-10T12:45:07Z and 2026-12-10T12:45:41Z.",
+      "description": "The rule triggers on CRITICAL-level events. 2 event(s) with the same normalized message from 'postgres (db-01)' were logged between 2026-12-10T12:45:07Z and 2026-12-10T12:45:41Z.",
       "first_seen": "2026-12-10T12:45:07Z",
       "last_seen": "2026-12-10T12:45:41Z",
       "duration_seconds": 34,
@@ -153,60 +106,107 @@
       ],
       "evidence": [
         {
-          "location": "samples/app_events.jsonl:28",
+          "location": "samples\\app_events.jsonl:28",
           "timestamp": "2026-12-10T12:45:07Z",
           "level": "CRITICAL",
           "message": "PANIC: could not write to file \"pg_wal/xlogtemp.9\": No space left on device"
         },
         {
-          "location": "samples/app_events.jsonl:29",
+          "location": "samples\\app_events.jsonl:29",
           "timestamp": "2026-12-10T12:45:41Z",
           "level": "CRITICAL",
           "message": "PANIC: could not write to file \"pg_wal/xlogtemp.12\": No space left on device"
         }
       ],
-      "recommendation": "Investigate immediately: check the affected host or service, free or add the exhausted resource, and confirm that dependent services recovered."
+      "recommendation": "Inspect the event and affected host or service, verify the underlying cause, and follow the appropriate recovery procedure."
+    },
+    {
+      "id": "INC-004",
+      "rule": "auth_compromise",
+      "title": "Successful login after authentication failures from 203.0.113.45",
+      "severity": "HIGH",
+      "description": "At least 5 failed authentication attempts from 203.0.113.45 occurred within a 120s window targeting 6 account(s) (admin, deploy, oracle, root, test). Overlapping qualifying windows were grouped into 14 failures spanning 79s. A successful login from the same origin was logged at 2026-12-10T10:03:52Z, within 120s after the final failure. This correlation is suspicious but does not establish unauthorized access.",
+      "first_seen": "2026-12-10T10:02:00Z",
+      "last_seen": "2026-12-10T10:03:52Z",
+      "duration_seconds": 112,
+      "event_count": 15,
+      "sources": [
+        "sshd"
+      ],
+      "evidence": [
+        {
+          "location": "samples\\syslog_auth_kernel.log:7",
+          "timestamp": "2026-12-10T10:02:00Z",
+          "level": "ERROR",
+          "message": "Failed password for invalid user admin from 203.0.113.45 port 51200 ssh2"
+        },
+        {
+          "location": "samples\\syslog_auth_kernel.log:8",
+          "timestamp": "2026-12-10T10:02:07Z",
+          "level": "ERROR",
+          "message": "Failed password for root from 203.0.113.45 port 51207 ssh2"
+        },
+        {
+          "location": "samples\\syslog_auth_kernel.log:9",
+          "timestamp": "2026-12-10T10:02:13Z",
+          "level": "ERROR",
+          "message": "Failed password for ubuntu from 203.0.113.45 port 51214 ssh2"
+        },
+        {
+          "location": "samples\\syslog_auth_kernel.log:10",
+          "timestamp": "2026-12-10T10:02:18Z",
+          "level": "ERROR",
+          "message": "Failed password for invalid user test from 203.0.113.45 port 51221 ssh2"
+        },
+        {
+          "location": "samples\\syslog_auth_kernel.log:21",
+          "timestamp": "2026-12-10T10:03:52Z",
+          "level": "INFO",
+          "message": "Accepted password for deploy from 203.0.113.45 port 51302 ssh2"
+        }
+      ],
+      "recommendation": "Review the successful session and its subsequent activity with the account owner. Revoke sessions or rotate credentials if the login is confirmed to be unauthorized."
     },
     {
       "id": "INC-005",
       "rule": "restart_loop",
-      "title": "Restart loop detected on kubelet",
+      "title": "Restart loop detected on kubelet / billing-worker-7d9f8b6c5-x2k4p_prod",
       "severity": "HIGH",
-      "description": "6 restart/crash events from 'kubelet' in 299s (threshold: 3 within 600s).",
-      "first_seen": "2026-12-10T11:29:58Z",
+      "description": "The target 'billing-worker-7d9f8b6c5-x2k4p_prod' from 'kubelet' met the threshold of 3 restart/crash events in a rolling 600s window. Overlapping qualifying windows were grouped into 5 events spanning 293s.",
+      "first_seen": "2026-12-10T11:30:04Z",
       "last_seen": "2026-12-10T11:34:57Z",
-      "duration_seconds": 299,
-      "event_count": 6,
+      "duration_seconds": 293,
+      "event_count": 5,
       "sources": [
         "kubelet"
       ],
       "evidence": [
         {
-          "location": "samples/platform_text.log:9",
-          "timestamp": "2026-12-10T11:29:58Z",
-          "level": "ERROR",
-          "message": "Container worker OOMKilled (exit code 137) in pod billing-worker-7d9f8b6c5-x2k4p"
-        },
-        {
-          "location": "samples/platform_text.log:10",
+          "location": "samples\\platform_text.log:10",
           "timestamp": "2026-12-10T11:30:04Z",
           "level": "WARNING",
           "message": "Back-off restarting failed container worker in pod billing-worker-7d9f8b6c5-x2k4p_prod"
         },
         {
-          "location": "samples/platform_text.log:11",
+          "location": "samples\\platform_text.log:11",
           "timestamp": "2026-12-10T11:30:34Z",
           "level": "WARNING",
           "message": "Back-off restarting failed container worker in pod billing-worker-7d9f8b6c5-x2k4p_prod"
         },
         {
-          "location": "samples/platform_text.log:12",
+          "location": "samples\\platform_text.log:12",
           "timestamp": "2026-12-10T11:31:16Z",
           "level": "WARNING",
           "message": "Back-off restarting failed container worker in pod billing-worker-7d9f8b6c5-x2k4p_prod"
         },
         {
-          "location": "samples/platform_text.log:14",
+          "location": "samples\\platform_text.log:13",
+          "timestamp": "2026-12-10T11:32:42Z",
+          "level": "WARNING",
+          "message": "Back-off restarting failed container worker in pod billing-worker-7d9f8b6c5-x2k4p_prod"
+        },
+        {
+          "location": "samples\\platform_text.log:14",
           "timestamp": "2026-12-10T11:34:57Z",
           "level": "WARNING",
           "message": "Back-off restarting failed container worker in pod billing-worker-7d9f8b6c5-x2k4p_prod"
@@ -217,9 +217,9 @@
     {
       "id": "INC-006",
       "rule": "repeated_failure",
-      "title": "Repeated failure on payment-service: Connection to postgres-primary:5432 refused (attempt 1/10)",
+      "title": "Repeated failure on payment-service (pay-02): Connection to postgres-primary:5432 refused (attempt 1/10)",
       "severity": "MEDIUM",
-      "description": "The same error occurred 8 times in 84s on 'payment-service' (threshold: 5 within 300s).",
+      "description": "The same error signature met the threshold of 5 events in a rolling 300s window on 'payment-service (pay-02)'. Overlapping qualifying windows were grouped into 8 events spanning 84s.",
       "first_seen": "2026-12-10T09:14:00Z",
       "last_seen": "2026-12-10T09:15:24Z",
       "duration_seconds": 84,
@@ -229,31 +229,31 @@
       ],
       "evidence": [
         {
-          "location": "samples/app_events.jsonl:13",
+          "location": "samples\\app_events.jsonl:13",
           "timestamp": "2026-12-10T09:14:00Z",
           "level": "ERROR",
           "message": "Connection to postgres-primary:5432 refused (attempt 1/10)"
         },
         {
-          "location": "samples/app_events.jsonl:14",
+          "location": "samples\\app_events.jsonl:14",
           "timestamp": "2026-12-10T09:14:12Z",
           "level": "ERROR",
           "message": "Connection to postgres-primary:5432 refused (attempt 2/10)"
         },
         {
-          "location": "samples/app_events.jsonl:15",
+          "location": "samples\\app_events.jsonl:15",
           "timestamp": "2026-12-10T09:14:24Z",
           "level": "ERROR",
           "message": "Connection to postgres-primary:5432 refused (attempt 3/10)"
         },
         {
-          "location": "samples/app_events.jsonl:16",
+          "location": "samples\\app_events.jsonl:16",
           "timestamp": "2026-12-10T09:14:36Z",
           "level": "ERROR",
           "message": "Connection to postgres-primary:5432 refused (attempt 4/10)"
         },
         {
-          "location": "samples/app_events.jsonl:20",
+          "location": "samples\\app_events.jsonl:20",
           "timestamp": "2026-12-10T09:15:24Z",
           "level": "ERROR",
           "message": "Connection to postgres-primary:5432 refused (attempt 8/10)"
@@ -266,7 +266,7 @@
       "rule": "repeated_failure",
       "title": "Repeated failure on nginx: upstream timed out (110: Connection timed out) while reading respon...",
       "severity": "MEDIUM",
-      "description": "The same error occurred 6 times in 135s on 'nginx' (threshold: 5 within 300s).",
+      "description": "The same error signature met the threshold of 5 events in a rolling 300s window on 'nginx'. Overlapping qualifying windows were grouped into 6 events spanning 135s.",
       "first_seen": "2026-12-10T09:20:11Z",
       "last_seen": "2026-12-10T09:22:26Z",
       "duration_seconds": 135,
@@ -276,37 +276,60 @@
       ],
       "evidence": [
         {
-          "location": "samples/platform_text.log:3",
+          "location": "samples\\platform_text.log:3",
           "timestamp": "2026-12-10T09:20:11Z",
           "level": "ERROR",
           "message": "upstream timed out (110: Connection timed out) while reading response header from upstream, client: 10.0.4.17, upstream: \"http://10.0.2.5:8080/checkout\""
         },
         {
-          "location": "samples/platform_text.log:4",
+          "location": "samples\\platform_text.log:4",
           "timestamp": "2026-12-10T09:20:38Z",
           "level": "ERROR",
           "message": "upstream timed out (110: Connection timed out) while reading response header from upstream, client: 10.0.4.21, upstream: \"http://10.0.2.5:8080/checkout\""
         },
         {
-          "location": "samples/platform_text.log:5",
+          "location": "samples\\platform_text.log:5",
           "timestamp": "2026-12-10T09:21:05Z",
           "level": "ERROR",
           "message": "upstream timed out (110: Connection timed out) while reading response header from upstream, client: 10.0.4.17, upstream: \"http://10.0.2.5:8080/checkout\""
         },
         {
-          "location": "samples/platform_text.log:6",
+          "location": "samples\\platform_text.log:6",
           "timestamp": "2026-12-10T09:21:32Z",
           "level": "ERROR",
           "message": "upstream timed out (110: Connection timed out) while reading response header from upstream, client: 10.0.4.33, upstream: \"http://10.0.2.5:8080/checkout\""
         },
         {
-          "location": "samples/platform_text.log:8",
+          "location": "samples\\platform_text.log:8",
           "timestamp": "2026-12-10T09:22:26Z",
           "level": "ERROR",
           "message": "upstream timed out (110: Connection timed out) while reading response header from upstream, client: 10.0.4.17, upstream: \"http://10.0.2.5:8080/checkout\""
         }
       ],
       "recommendation": "Check the failing dependency named in the message (connectivity, credentials, capacity) and look for a change or deploy shortly before the first occurrence."
+    },
+    {
+      "id": "INC-008",
+      "rule": "resource_pressure",
+      "title": "Resource pressure warning on node-exporter: disk usage 82% on /var/lib/docker",
+      "severity": "LOW",
+      "description": "The log source 'node-exporter' emitted 1 WARNING event(s) matching a resource-pressure pattern over 0s. This records the source's warning; it does not independently confirm resource exhaustion.",
+      "first_seen": "2026-12-10T09:05:30Z",
+      "last_seen": "2026-12-10T09:05:30Z",
+      "duration_seconds": 0,
+      "event_count": 1,
+      "sources": [
+        "node-exporter"
+      ],
+      "evidence": [
+        {
+          "location": "samples\\platform_text.log:2",
+          "timestamp": "2026-12-10T09:05:30Z",
+          "level": "WARNING",
+          "message": "disk usage 82% on /var/lib/docker"
+        }
+      ],
+      "recommendation": "Verify current utilization and the emitting check's configured threshold. Confirm that pressure persists and review capacity trends before changing limits or capacity."
     }
   ]
 }

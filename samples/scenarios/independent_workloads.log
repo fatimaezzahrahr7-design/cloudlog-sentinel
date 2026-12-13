@@ -1,0 +1,4 @@
+2026-12-10 11:00:00 WARNING kubelet: Back-off restarting failed container worker in pod billing-worker-a
+2026-12-10 11:00:10 WARNING kubelet: Back-off restarting failed container worker in pod billing-worker-b
+2026-12-10 11:00:20 WARNING kubelet: Back-off restarting failed container worker in pod billing-worker-a
+2026-12-10 11:00:30 WARNING kubelet: Back-off restarting failed container worker in pod billing-worker-b

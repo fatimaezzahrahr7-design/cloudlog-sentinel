@@ -4,9 +4,9 @@ Lightweight, **rule-based** log analysis and incident detection for cloud infras
 
 > **No machine learning.** Every detection is an explicit, documented rule with configurable thresholds. Results are deterministic and explainable: the same logs always produce the same incidents.
 
-- Python 3.9+, **zero runtime dependencies**, no network access, no paid services
+- Python 3.9+; the core package and CLI have no mandatory third-party runtime dependencies. The web interface uses the optional `web` dependencies; no external services or paid services are required.
 - Parses JSON lines, ISO-timestamped text logs and classic syslog
-- 4 detectors, 4 severity levels, JSON + Markdown reports, CI-friendly exit codes
+- 5 detectors, 4 severity levels, JSON + Markdown reports, CI-friendly exit codes
 
 ## Features
 
@@ -16,7 +16,7 @@ Lightweight, **rule-based** log analysis and incident detection for cloud infras
 | Level normalisation | `DEBUG/NOTICE` to INFO, `WARN` to WARNING, `SEVERE` to ERROR, `FATAL/ALERT/EMERG` to CRITICAL. When a line has no level (plain syslog), it is inferred from keywords and flagged `level_inferred` |
 | Multi-line events | Indented stack-trace lines are attached to the preceding event |
 | Fault tolerance | Unparseable lines are counted and reported, never fatal. A crashing detector is reported without hiding other findings |
-| Incident detection | Critical events, repeated failures, brute-force logins, account compromise, restart loops |
+| Incident detection | Critical events, repeated failures, authentication bursts, restart loops, resource-pressure warnings |
 | Reports | `incident_report.json` (machine-readable) and `incident_report.md` (human-readable), built from the same data |
 
 ## Architecture
@@ -29,7 +29,8 @@ flowchart LR
     C --> D2[RepeatedFailureDetector]
     C --> D3[AuthBruteForceDetector]
     C --> D4[RestartLoopDetector]
-    D1 & D2 & D3 & D4 -->|Incident list| E[Ranking + IDs]
+    C --> D5[ResourcePressureDetector]
+    D1 & D2 & D3 & D4 & D5 -->|Incident list| E[Ranking + IDs]
     E --> F[Report builder]
     F --> G[incident_report.json]
     F --> H[incident_report.md]
@@ -46,18 +47,28 @@ flowchart LR
 | `analyzer.py` | Pipeline orchestration, ranking, incident IDs, detector isolation |
 | `reports.py` | JSON and Markdown rendering |
 | `cli.py` | Argument parsing, input expansion, exit codes |
+| `api.py` | Optional FastAPI service and same-origin workspace |
 
 ## Detection rules
 
-| Rule | Triggers when | Default threshold | Severity |
+| Rule | Trigger and grouping | Default condition | Base severity |
 | --- | --- | --- | --- |
-| `critical_event` | Any CRITICAL event (identical ones grouped per source) | 1 event | CRITICAL |
-| `repeated_failure` | Same ERROR signature from one source repeats. Numbers, IPs and UUIDs are normalised, so `attempt 3/10` and `attempt 4/10` match | 5 within 300 s | MEDIUM, +1 level each time the count triples the threshold |
-| `auth_brute_force` | Failed authentications from one origin | 5 within 120 s | MEDIUM, +1 level per tripling |
-| `auth_compromise` | A successful login from the same origin follows a brute-force burst | n/a | CRITICAL |
-| `restart_loop` | Back-off, crash-loop, OOMKilled or "exited" events from one source | 3 within 600 s | HIGH, +1 level per tripling |
+| `critical_event` | A CRITICAL event. Matching normalized messages group by source and host. | One event | CRITICAL |
+| `repeated_failure` | The same ERROR signature from the same source and host. Numbers, IPv4 addresses and UUIDs are normalized. | 5 events in 300 s | MEDIUM; escalates at each 3× threshold |
+| `auth_brute_force` | Recognized authentication failures from one valid IPv4 origin. Missing origins are not pooled. Common SSH, PAM, login and credentials wording is supported across JSON, text and syslog. | 5 failures in 120 s | MEDIUM; escalates at each 3× threshold |
+| `auth_compromise` | A successful login from the same origin, strictly after the final failure and within the next 120 s. This legacy rule ID is retained for compatibility. | Correlation with a qualifying burst | HIGH |
+| `restart_loop` | Repeated restart/crash messages grouped by named pod, container, service, process or worker, plus source and host. If no identity is present, identical normalized messages are grouped. | 3 events in 600 s | HIGH; escalates at each 3× threshold |
+| `resource_pressure` | An explicitly WARNING-level message names disk, filesystem, storage, memory or CPU usage, utilization, pressure, throttling, saturation or exhaustion. Inferred warnings and messages marked normal, resolved, cleared or below threshold are excluded. Identical normalized messages group by source and host. | One qualifying warning; no utilization percentage is assumed | LOW |
 
-Each reported root cause appears once: auth failures and restart events are excluded from `repeated_failure`, and CRITICAL events belong to `critical_event`. Thresholds live in `DetectionConfig` (`config.py`).
+The default burst thresholds live in `DetectionConfig` (`config.py`). `find_bursts` uses inclusive window boundaries. Overlapping qualifying windows form one incident; separate qualifying windows remain separate even if their event gap is shorter than the configured window. Auth successes are assigned to the nearest preceding qualifying burst so one success cannot create duplicate correlations.
+
+## Incident interpretation and severity
+
+Each incident includes its rule ID, an explanation, first and last timestamps, count, sources, sampled evidence and a recommended investigation step. Evidence shows up to five events (first four and last); Markdown marks when that list is a sample, while JSON retains the full `event_count` alongside the evidence array. Recommendations are actions to investigate or verify, not additional findings.
+
+Severity is rule-based: a CRITICAL event is CRITICAL; a repeated service error starts MEDIUM; a restart loop and a success correlated with an authentication burst are HIGH; a source-emitted resource warning is LOW. Repeated failures, authentication bursts and restart loops escalate one level when their count reaches three times the rule threshold, then at each further tripling, capped at CRITICAL. The successful-login correlation is HIGH rather than proof of account compromise; its explanation explicitly says origin-level correlation does not establish unauthorized access.
+
+The analyzer excludes authentication and restart signatures from `repeated_failure`, separates hosts for critical and repeated-failure groups, and groups restarts by workload identity where available. These choices reduce duplicate and cross-host aggregation. When logs omit an origin or workload identity, the engine avoids inferring one for authentication and falls back to a message signature for restarts.
 
 ## Installation
 
@@ -65,8 +76,23 @@ Each reported root cause appears once: auth failures and restart events are excl
 git clone https://github.com/fatimaezzahrahr7-design/cloudlog-sentinel.git
 cd cloudlog-sentinel
 python -m venv .venv && source .venv/bin/activate   # optional
-pip install -e ".[dev]"                             # dev extra = pytest
+python -m pip install -e .                           # core package and CLI
+python -m pip install -e ".[dev]"                   # development and testing dependencies
+python -m pip install -e ".[web]"                   # optional FastAPI web interface
 ```
+
+## Web workspace
+
+Install the optional web dependencies and start the FastAPI application:
+
+```bash
+python -m pip install -e ".[web]"
+python -m uvicorn cloudlog_sentinel.api:app --reload
+```
+
+Open `http://127.0.0.1:8000/`. The workspace accepts pasted log text or `.log` and `.txt` files, then submits them to `POST /api/analyze`. Request bodies are limited to 1 MiB. Submitted logs are analyzed in memory and are not written to disk. The interface exports the returned report as JSON.
+
+The API also exposes `GET /api/health`; interactive documentation is available at `/docs`.
 
 ## Usage
 
@@ -110,28 +136,29 @@ Console (`cloudlog-sentinel samples --year 2026`):
 ```text
 Parsed 70 events from 3 file(s) (3 unparseable line(s) skipped)
 Events by level -> INFO: 25, WARNING: 8, ERROR: 33, CRITICAL: 4
-Incidents: 7 (CRITICAL: 4, HIGH: 1, MEDIUM: 2)
-  INC-001 [CRITICAL] Critical event on payment-service: Database unavailable: circuit breaker open, rejecting all payment r...
-  INC-002 [CRITICAL] Possible account compromise: successful login from 203.0.113.45 after 14 failures
-  INC-003 [CRITICAL] Critical event on kernel: Out of memory: Killed process 4121 (postgres) total-vm:8123456kB, a...
-  INC-004 [CRITICAL] Critical event on postgres: PANIC: could not write to file "pg_wal/xlogtemp.9": No space left o...
-  INC-005 [HIGH] Restart loop detected on kubelet
-  INC-006 [MEDIUM] Repeated failure on payment-service: Connection to postgres-primary:5432 refused (attempt 1/10)
+Incidents: 8 (CRITICAL: 3, HIGH: 2, MEDIUM: 2, LOW: 1)
+  INC-001 [CRITICAL] Critical event on payment-service (pay-02): Database unavailable: circuit breaker open, rejecting all payment r...
+  INC-002 [CRITICAL] Critical event on kernel (db-01): Out of memory: Killed process 4121 (postgres) total-vm:8123456kB, a...
+  INC-003 [CRITICAL] Critical event on postgres (db-01): PANIC: could not write to file "pg_wal/xlogtemp.9": No space left o...
+  INC-004 [HIGH] Successful login after authentication failures from 203.0.113.45
+  INC-005 [HIGH] Restart loop detected on kubelet / billing-worker-7d9f8b6c5-x2k4p_prod
+  INC-006 [MEDIUM] Repeated failure on payment-service (pay-02): Connection to postgres-primary:5432 refused (attempt 1/10)
   INC-007 [MEDIUM] Repeated failure on nginx: upstream timed out (110: Connection timed out) while reading respon...
-Report written: examples/incident_report.json
-Report written: examples/incident_report.md
+  INC-008 [LOW] Resource pressure warning on node-exporter: disk usage 82% on /var/lib/docker
+Report written: reports/incident_report.json
+Report written: reports/incident_report.md
 ```
 
 Markdown report excerpt (full files in [`examples/`](examples/)):
 
-### INC-002 - [CRITICAL] Possible account compromise: successful login from 203.0.113.45 after 14 failures
+### INC-004 - [HIGH] Successful login after authentication failures from 203.0.113.45
 
 - **Rule:** `auth_compromise`
 - **Window:** 2026-12-10 10:02:00 UTC to 2026-12-10 10:03:52 UTC (1m 52s)
 - **Events:** 15
 - **Sources:** sshd
 
-14 failed authentication attempts from 203.0.113.45 in 79s targeting 6 account(s) (admin, deploy, oracle, root, test). A successful login from the same origin followed at 2026-12-10T10:03:52Z.
+14 failed authentication attempts from 203.0.113.45 in 79s targeting 6 account(s) (admin, deploy, oracle, root, test). A successful login from the same origin was logged at 2026-12-10T10:03:52Z, within 120s after the final failure. This correlation is suspicious but does not establish unauthorized access.
 
 **Evidence**
 
@@ -145,7 +172,7 @@ Markdown report excerpt (full files in [`examples/`](examples/)):
 
 _Showing 5 of 15 events._
 
-**Recommended action:** Treat the account as compromised: revoke sessions and credentials, isolate the host, and audit what the session did after the successful login.
+**Recommended action:** Review the successful session and its subsequent activity with the account owner. Revoke sessions or rotate credentials if the login is confirmed to be unauthorized.
 
 JSON report excerpt:
 
@@ -154,15 +181,16 @@ JSON report excerpt:
   "summary": {
     "total_events": 70,
     "skipped_lines": 3,
-    "incident_count": 7
+    "incident_count": 8,
+    "incidents_by_severity": {"CRITICAL": 3, "HIGH": 2, "MEDIUM": 2, "LOW": 1}
   },
   "incidents": [
     {
-      "id": "INC-002",
+      "id": "INC-004",
       "rule": "auth_compromise",
-      "title": "Possible account compromise: successful login from 203.0.113.45 after 14 failures",
-      "severity": "CRITICAL",
-      "description": "14 failed authentication attempts from 203.0.113.45 in 79s targeting 6 account(s) (admin, deploy, oracle, root, test). A successful login from the same origin followed at 2026-12-10T10:03:52Z.",
+      "title": "Successful login after authentication failures from 203.0.113.45",
+      "severity": "HIGH",
+      "description": "14 failed authentication attempts from 203.0.113.45 in 79s. A later same-origin success is suspicious but does not establish unauthorized access.",
       "first_seen": "2026-12-10T10:02:00Z",
       "last_seen": "2026-12-10T10:03:52Z",
       "duration_seconds": 112,
@@ -184,7 +212,7 @@ JSON report excerpt:
           "message": "Failed password for root from 203.0.113.45 port 51207 ssh2"
         }
       ],
-      "recommendation": "Treat the account as compromised: revoke sessions and credentials, isolate the host, and audit what the session did after the successful login."
+      "recommendation": "Review the successful session with the account owner. Revoke sessions or rotate credentials if the login is confirmed to be unauthorized."
     }
   ]
 }
@@ -192,21 +220,30 @@ JSON report excerpt:
 
 ## Sample data
 
-`samples/` contains three small log files with realistic scenarios hidden among normal traffic:
+`samples/` contains three mixed-format integration datasets:
 
 | File | Format | Scenarios |
 | --- | --- | --- |
-| `app_events.jsonl` | JSON lines, mixed field names, one epoch timestamp, one truncated line | Database outage with 8 refused connections, circuit breaker, disk-full PANIC |
-| `syslog_auth_kernel.log` | Syslog (no year, no level) | SSH brute force followed by a successful login, kernel OOM kill, benign logins and 2 failed attempts below threshold |
-| `platform_text.log` | ISO text, bracketed levels | nginx upstream timeouts, Kubernetes crash loop with OOMKilled, stack trace, garbage and invalid-timestamp lines |
+| `app_events.jsonl` | JSON lines with aliases, epoch time, and one truncated record | Database connection failures and circuit breaker, disk-full PANIC |
+| `syslog_auth_kernel.log` | Syslog with year inferred by the CLI | Failed SSH logins followed by a later same-origin success, kernel OOM, routine logins |
+| `platform_text.log` | Timestamped text | nginx timeouts, one explicit disk warning, a named Kubernetes restart sequence, stack trace, malformed lines |
+
+`samples/scenarios/` contains isolated, labelled fixtures for normal activity, authentication failures mixed across formats, resource-pressure warnings, separate restart workloads, and a stream with multiple distinct incidents. The synthetic records use documentation IPv4 ranges. See [`samples/scenarios/README.md`](samples/scenarios/README.md) for expected outcomes.
+
+Run the mixed samples or isolated scenarios with:
+
+```bash
+cloudlog-sentinel samples --year 2026 -o reports/mixed
+cloudlog-sentinel samples/scenarios --year 2026 -o reports/scenarios
+```
 
 ## Testing
 
 ```bash
-pytest -q        # 48 tests
+python -m pytest -q
 ```
 
-Covers parsing of every format, edge cases (bad timestamps, truncated JSON, continuation lines), each detector at, below and above its threshold, severity scoring, config validation, report content, the CLI (exit codes, filters) and an end-to-end check of the sample data.
+Covers parsing across JSON, timestamped text and syslog; malformed and incomplete fields; each rule and its boundary conditions; window grouping, duplicate prevention, evidence and wording; report schema; API endpoints; CLI behavior; and each sample scenario. No detection-accuracy or performance claim is inferred from these small fixtures.
 
 ## Project structure
 
@@ -222,12 +259,13 @@ cloudlog-sentinel/
 
 ## Limitations and roadmap
 
-- Rules are keyword and threshold based. They will miss novel failure modes and can be tuned, but not "learned".
-- Level inference for unlabelled lines is a keyword heuristic and can be wrong; such events carry `level_inferred`.
-- IPv4 only; `key=value` (logfmt) and multi-line JSON are not parsed yet.
-- Whole files are loaded in memory, which is fine for MVP-sized logs.
-
-Ideas for next steps: logfmt parser, YAML config for thresholds, IPv6, streaming mode, HTML report, new rules (port scans, privilege escalation, error-rate spikes).
+- Rules are deterministic keyword/signature checks and thresholds; they cannot identify novel or obfuscated behavior.
+- Unusual traffic volume is not detected because the supported log model has no baseline or request-rate aggregation rule. Authentication bursts are limited to recognized failures from a parsed IPv4 origin.
+- The resource rule reports only explicit WARNING-level messages matching its resource vocabulary; it does not calculate utilization or assume a universal percentage threshold.
+- Authentication-success correlation is based on the same IPv4 origin and a short time window, not a verified account identity or proof of compromise.
+- Level inference for unlabelled lines remains a keyword heuristic and can be wrong; such events carry `level_inferred`. The resource rule excludes inferred warnings.
+- IPv4 only; `key=value` (logfmt) and multi-line JSON are not parsed yet. Syslog timestamps have no year, so the CLI's `--year` setting (or the current year by default) is an assumption.
+- Whole files are loaded in memory, which is fine for MVP-sized logs; very large files may use substantial memory.
 
 ## License
 

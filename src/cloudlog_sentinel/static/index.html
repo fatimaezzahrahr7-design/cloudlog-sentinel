@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#1e2a3a">
+    <meta name="description" content="A careful, rule-based reading of infrastructure logs.">
+    <title>CloudLog Sentinel — Analysis workspace</title>
+    <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+    <link rel="stylesheet" href="/static/styles.css">
+    <script src="/static/app.js" defer></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="rail" aria-label="Primary navigation">
+        <a class="brand" href="/" aria-label="CloudLog Sentinel home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none">
+              <path d="M16 3.8 26 7.6v7.7c0 6.2-4.1 10.7-10 13-5.9-2.3-10-6.8-10-13V7.6l10-3.8Z" stroke="currentColor" stroke-width="1.35"/>
+              <path d="M10 17h4l2-5 2.2 8 1.8-3H23" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <span class="brand-copy"><strong>CloudLog</strong><small>Sentinel</small></span>
+        </a>
+
+        <div class="rail-section">
+          <p class="rail-label">WORKSPACE</p>
+          <a class="rail-link rail-link--active" href="#analysis" aria-current="page">
+            <span class="rail-link-icon" aria-hidden="true">⌁</span>
+            <span>Log analysis</span>
+          </a>
+        </div>
+
+        <div class="rail-bottom">
+          <div class="service-state" id="service-state" role="status" aria-live="polite">
+            <span class="state-dot" aria-hidden="true"></span>
+            <span class="service-state-copy"><strong>Connecting</strong><small>Local analysis service</small></span>
+          </div>
+          <p class="rail-footnote">RULE-BASED · EXPLAINABLE<br>Built for the signal in the noise.</p>
+        </div>
+      </aside>
+
+      <main class="main" id="analysis">
+        <header class="topbar">
+          <div class="breadcrumbs"><span>WORKSPACE</span><span class="breadcrumb-slash">/</span><strong>ANALYSIS</strong></div>
+          <div class="topbar-meta"><span class="local-mark" aria-hidden="true"></span><span>LOCAL INSTANCE</span></div>
+        </header>
+
+        <div class="content-wrap">
+          <section class="intro" aria-labelledby="page-title">
+            <div class="intro-copy">
+              <p class="eyebrow"><span class="eyebrow-rule"></span>INFRASTRUCTURE · INCIDENT REVIEW</p>
+              <h1 id="page-title">Read the <em>signal.</em></h1>
+              <p class="intro-deck">A measured look at what your systems are telling you.<br class="desktop-break"> Submit a log stream to find patterns worth your attention.</p>
+            </div>
+            <div class="intro-index" aria-label="Analysis method">
+              <span class="index-number">01</span>
+              <span class="index-caption">DETERMINISTIC<br>RULE ENGINE</span>
+            </div>
+          </section>
+
+          <section class="workspace-grid" aria-label="Log analysis workspace">
+            <section class="input-panel surface" aria-labelledby="input-title">
+              <div class="panel-heading">
+                <div>
+                  <p class="section-kicker">SOURCE MATERIAL <span class="kicker-number">/ 01</span></p>
+                  <h2 id="input-title">Log stream</h2>
+                </div>
+                <span class="format-tag">TEXT · JSONL · SYSLOG</span>
+              </div>
+
+              <div class="editor-frame" id="drop-zone">
+                <div class="editor-topline">
+                  <div class="editor-file"><span class="file-glyph" aria-hidden="true">≡</span><span id="file-label">untitled.log</span></div>
+                  <span class="editor-language">PLAIN TEXT</span>
+                </div>
+                <label class="visually-hidden" for="log-input">Paste or type log lines</label>
+                <textarea id="log-input" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Paste log lines here, or choose a .log or .txt file…" aria-describedby="input-help"></textarea>
+                <div class="editor-footer">
+                  <span id="input-help">One event per line · JSON lines, timestamped text, or syslog</span>
+                  <span class="editor-count"><span id="line-count">0</span> LINES</span>
+                </div>
+              </div>
+
+              <div class="input-meta">
+                <span id="size-indicator">0 B / 1 MiB</span>
+                <span class="meta-divider" aria-hidden="true"></span>
+                <span>Content is analyzed in memory and not retained.</span>
+              </div>
+
+              <div class="form-actions">
+                <div class="file-actions">
+                  <input id="file-input" class="visually-hidden" type="file" accept=".log,.txt,text/plain">
+                  <label class="button button--quiet upload-button" for="file-input">
+                    <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 13V3m0 0L6.5 6.5M10 3l3.5 3.5M4 12.5v3h12v-3"/></svg>
+                    Choose file
+                  </label>
+                  <span class="file-hint">.log or .txt</span>
+                </div>
+                <div class="action-right">
+                  <button class="button button--quiet" id="clear-button" type="button">Clear</button>
+                  <button class="button button--primary" id="analyze-button" type="button">
+                    <span class="button-label">Analyze logs</span>
+                    <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 10h12m-5-5 5 5-5 5"/></svg>
+                  </button>
+                </div>
+              </div>
+              <p class="input-error" id="input-error" role="alert" hidden></p>
+            </section>
+
+            <aside class="method-panel" aria-labelledby="method-title">
+              <p class="section-kicker">A QUIETLY THOROUGH READ</p>
+              <h2 id="method-title">What happens<br>to your logs.</h2>
+              <div class="method-rule"></div>
+              <ol class="method-list">
+                <li><span class="method-step">01</span><span><strong>Parse</strong><small>Recognize structured and timestamped events.</small></span></li>
+                <li><span class="method-step">02</span><span><strong>Correlate</strong><small>Apply explicit thresholds across event windows.</small></span></li>
+                <li><span class="method-step">03</span><span><strong>Explain</strong><small>Return incidents with evidence and next steps.</small></span></li>
+              </ol>
+              <p class="method-note"><span aria-hidden="true">✳</span> No models. No mystery.<br><span class="method-note-indent">Each finding has a documented rule.</span></p>
+            </aside>
+          </section>
+
+          <section class="results-section" id="results" aria-labelledby="results-title" aria-live="polite">
+            <div class="results-heading">
+              <div>
+                <p class="section-kicker">FINDINGS <span class="kicker-number">/ 02</span></p>
+                <h2 id="results-title" tabindex="-1">Incident report</h2>
+              </div>
+              <button class="button button--quiet export-button" id="export-button" type="button" hidden>
+                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v9m0 0 3.5-3.5M10 12 6.5 8.5M4 13v3h12v-3"/></svg>
+                Export JSON
+              </button>
+            </div>
+
+            <div class="results-content" id="results-content">
+              <div class="empty-state" id="empty-state">
+                <span class="empty-index">A / 01</span>
+                <div><h3>Nothing under review.</h3><p>Your findings will take shape here after an analysis.</p></div>
+                <span class="empty-mark" aria-hidden="true">↘</span>
+              </div>
+            </div>
+          </section>
+
+          <footer class="page-footer"><span>CLOUDLOG SENTINEL</span><span>RULE-BASED INFRASTRUCTURE ANALYSIS</span><span>LOCAL WORKSPACE</span></footer>
+        </div>
+      </main>
+    </div>
+  </body>
+</html>

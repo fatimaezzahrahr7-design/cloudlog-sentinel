@@ -68,7 +68,16 @@ class Analyzer:
                 logger.exception("detector %s failed", detector.name)
                 errors.append(f"{detector.name}: {exc}")
 
-        incidents.sort(key=lambda i: (-int(i.severity), i.first_seen))
+        incidents.sort(
+            key=lambda i: (
+                -int(i.severity),
+                i.first_seen,
+                i.rule,
+                i.title,
+                tuple(i.sources),
+                tuple(e.get("location", "") for e in i.evidence),
+            )
+        )
         for number, incident in enumerate(incidents, start=1):
             incident.id = f"INC-{number:03d}"
         return AnalysisResult(

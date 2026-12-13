@@ -12,12 +12,18 @@ IPV4_RE = re.compile(
 )
 
 AUTH_FAILURE_RE = re.compile(
-    r"failed password|authentication fail|invalid user|login failed|failed login"
-    r"|invalid credentials|bad credentials",
+    r"\b(?:failed|invalid)\s+(?:password|publickey|keyboard-interactive|login|logon)\b"
+    r"|\bauthentication\s+(?:fail(?:ed|ure)?|denied|error)\b"
+    r"|\b(?:failed|unsuccessful)\s+(?:login|logon|authentication)\b"
+    r"|\b(?:login|logon)\s+(?:fail(?:ed|ure)?|denied)\b"
+    r"|\b(?:invalid|bad)\s+credentials\b|\blogin failure\b"
+    r"|\binvalid user\s+[\w.\-@]+\s+from\b",
     re.IGNORECASE,
 )
 AUTH_SUCCESS_RE = re.compile(
-    r"accepted (?:password|publickey)|login succeeded|successful login|authentication succeeded",
+    r"\baccepted\s+(?:password|publickey|keyboard-interactive)\b"
+    r"|\blogin\s+succeeded\b|\bsuccessful\s+(?:login|logon|authentication)\b"
+    r"|\bauthentication\s+succeeded\b",
     re.IGNORECASE,
 )
 RESTART_RE = re.compile(
@@ -26,8 +32,28 @@ RESTART_RE = re.compile(
     re.IGNORECASE,
 )
 
+RESOURCE_PRESSURE_RE = re.compile(
+    r"\b(?:disk|filesystem|storage|memory|mem|ram|cpu|processor)\b.{0,48}"
+    r"\b(?:usage|utili[sz]ation|pressure|throttl\w*|near capacity|saturat\w*|exhaust\w*)\b"
+    r"|\b(?:usage|utili[sz]ation)\b.{0,32}\b(?:above|over|exceed\w*|high|critical)\b",
+    re.IGNORECASE,
+)
+RESOURCE_RECOVERY_RE = re.compile(
+    r"\b(?:normal|recovered|resolved|cleared|below(?:\s+threshold)?|within limits|back to normal)\b",
+    re.IGNORECASE,
+)
+
+_RESTART_TARGET_PATTERNS = (
+    re.compile(r"\bpod(?:\s*[:=]\s*|\s+)(?P<target>[\w./-]+)", re.IGNORECASE),
+    re.compile(r"\bcontainer\s+(?P<target>[\w.-]+)", re.IGNORECASE),
+    re.compile(r"\bservice\s+(?P<target>[\w.-]+)", re.IGNORECASE),
+    re.compile(r"\bprocess\s+(?P<target>[\w.-]+)", re.IGNORECASE),
+    re.compile(r"\bworker\s+(?P<target>[\w.-]+)", re.IGNORECASE),
+)
+
 _USER_FOR_RE = re.compile(r"\bfor (?:invalid user )?(?P<user>[\w.\-@]+) from\b", re.IGNORECASE)
 _USER_INVALID_RE = re.compile(r"\binvalid user (?P<user>[\w.\-@]+)", re.IGNORECASE)
+_USER_ASSIGNMENT_RE = re.compile(r"(?:^|\s)user\s*[=:]\s*(?P<user>[\w.\-@]+)", re.IGNORECASE)
 
 # Keyword hints used ONLY when a log line carries no explicit level (e.g. plain syslog).
 _CRITICAL_HINTS = re.compile(
@@ -62,10 +88,19 @@ def extract_ip(text: str) -> Optional[str]:
 
 def extract_username(message: str) -> Optional[str]:
     """Best-effort extraction of the targeted account from an auth failure message."""
-    for pattern in (_USER_FOR_RE, _USER_INVALID_RE):
+    for pattern in (_USER_FOR_RE, _USER_INVALID_RE, _USER_ASSIGNMENT_RE):
         match = pattern.search(message)
         if match:
             return match.group("user")
+    return None
+
+
+def extract_restart_target(message: str) -> Optional[str]:
+    """Return a workload identity when a restart message names one explicitly."""
+    for pattern in _RESTART_TARGET_PATTERNS:
+        match = pattern.search(message)
+        if match:
+            return match.group("target").rstrip(".,:;)")
     return None
 
 

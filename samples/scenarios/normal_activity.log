@@ -1,0 +1,6 @@
+2026-12-10 08:00:00 INFO api-gateway: GET /health 200 18ms
+2026-12-10 08:00:12 INFO api-gateway: GET /orders 200 74ms
+2026-12-10 08:01:03 INFO worker: queue depth 12, processing normally
+2026-12-10 08:02:10 WARN api-gateway: p95 latency 920ms near 1000ms advisory target
+2026-12-10 08:02:44 INFO api-gateway: GET /products 200 61ms
+2026-12-10 08:04:00 INFO worker: batch 1042 completed in 2.4s
